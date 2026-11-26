@@ -29,7 +29,7 @@ configs = [
         'var_cost_req': 0.150,  # R$ 0.060 * 2.5 (consistent with Table 4 & sim_multiclass_routing.py)
         'pf_pt': 42.0,
         'pt_label': 'Baseline B\n($p_f=42\\%, N=5,000$)\n$\\rho_{\\mathrm{peak}}=1.245$',
-        'pt_offset': (4, -650),
+        'pt_offset': (16, -1600),
     },
     {
         'ax': axes[1],
@@ -40,7 +40,7 @@ configs = [
         'var_cost_req': 0.225,  # R$ 0.090 * 2.5 (consistent with Table 4 & sim_multiclass_routing.py)
         'pf_pt': 4.0,
         'pt_label': 'Baseline C\n($p_f=4\\%, N=5,000$)\n$\\rho_{\\mathrm{peak}}=0.250$',
-        'pt_offset': (6, -350),
+        'pt_offset': (18, -1100),
     }
 ]
 
@@ -121,7 +121,7 @@ axes[0].set_yticks(np.arange(0, N_max + 1, 1000))
 handles, labels = axes[1].get_legend_handles_labels()
 fig.legend(handles, labels, loc='lower center', ncol=3, fontsize=9.8, frameon=True, bbox_to_anchor=(0.5, -0.10))
 
-fig.suptitle('Analytical Operational, Peak-Congestion, and Capacity-Breakeven Frontiers ($M=2$, 40% Peak Share in 320h)',
+fig.suptitle('Analytical Operational and Capacity-Breakeven Frontiers',
              fontsize=13.5, fontweight='bold', y=0.99)
 plt.tight_layout(rect=[0, 0.08, 1, 0.95])
 os.makedirs('Sources', exist_ok=True)
