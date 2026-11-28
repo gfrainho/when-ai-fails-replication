@@ -1,5 +1,5 @@
 # Computational Replication Package
-**Dissertation:** *When AI Fails: A Simulation-Based Boundary Analysis of Failure-Induced Rework and Queue Congestion in Human-Validated LLM Workflows*  
+**Dissertation:** *When AI Fails: Rework and Queue Congestion in Human-Validated LLM Workflows*  
 **Author:** Gustavo Finotti Rainho (COPPEAD/UFRJ, 2026)
 
 ---
@@ -37,8 +37,7 @@ pip install -r requirements.txt
 ```bash
 python sim_multiclass_routing.py
 ```
-- **PRNG & Seeds:** Uses NumPy `default_rng` (PCG64) with Common Random Numbers (CRN) across `R = 100` replications (`T = 120,000` min), using stream-specific deterministic offsets (`10000 + r` through `70000 + r` for `r in 1..100` in the homogeneous engine; `10000 + r` through `60000 + r` for `r in 1..100` in the multi-class engine).
-- **Queue Synchronization:** Arrivals generated via exact piecewise-homogeneous NHPP across the 4 seasonal sub-intervals; FCFS queue ordered strictly at human arrival timestamps (`a_i^H = a_i + T_AI,i`).
+- **PRNG & Seeds:** Uses NumPy `default_rng` (PCG64) with Common Random Numbers (CRN) across `R = 100` replications (`T = 120,000` min), using stream-specific deterministic offsets (`10000 + r` through `70000 + r` for `r in 1..100` in the homogeneous engine; `10000 + r` through `60000 + r` for `r in 1..100` in the multi-class engine).\n- **Queue Synchronization:** Arrivals generated via exact piecewise-homogeneous NHPP across the 4 seasonal sub-intervals; FCFS queue ordered strictly at human arrival timestamps (`a_i^H = a_i + T_AI,i`).
 
 ### Run the 27-Configuration Factorial D2 Stress Test (Table 8):
 ```bash
