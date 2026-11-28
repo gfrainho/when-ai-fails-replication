@@ -183,7 +183,10 @@ rhbb_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
   scale_fill_gradient2(
     low = "#D7191C", mid = "#FFFFBF", high = "#1A9641",
     midpoint = 0, name = "Analytical\nRHBB (%)",
-    limits = c(-50, 100), oob = scales::squish
+    limits = c(-50, 100),
+    breaks = c(-50, 0, 50, 100),
+    labels = c("<= -50", "0", "50", "100"),
+    oob = scales::squish
   ) +
   geom_contour(
     aes(z = RHBB),
@@ -196,7 +199,7 @@ rhbb_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
   theme_minimal() +
   labs(
     title = "Annual Workload Reduction (Analytical RHBB %) across Validation Regimes",
-    subtitle = "Dashed contour: RHBB = 0% (Workload Reduction Frontier); Points B & C mark baseline calibrations",
+    subtitle = "Dashed contour: RHBB = 0%; color scale squished below -50% (grid minima: -156.7% in Panel B, -150.0% in Panel C)",
     x = "AI Failure Rate (p_f, %)",
     y = "Human Rework Time (T_rework, Minutes)"
   ) +

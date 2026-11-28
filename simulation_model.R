@@ -240,8 +240,8 @@ run_replications <- function(scenario_id, reps = 100, scale_factor = 1.0, staff_
     
     tco_cash <- fixed_cost_annual + maint_cost + api_cost
     total_tco <- tco_cash + labor_cost
-    cpr_cash <- tco_cash / n_comp
-    cpr      <- total_tco / n_comp
+    cpr_cash <- tco_cash / n_req
+    cpr      <- total_tco / n_req
     
     rep_data[[i]] <- data.frame(
       Scenario = ifelse(scenario_id == "A", "Scenario A (Manual)", 
