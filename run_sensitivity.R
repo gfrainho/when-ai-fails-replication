@@ -122,6 +122,7 @@ points_util <- data.frame(
   T_rework = c(45, 45),
   T_val = c(5.0, 3.0),
   Label = c("Scenario B Baseline\n(T_val=5m, p_f=42%, rho=1.245)", "Scenario C Baseline\n(T_val=3m, p_f=4%, rho=0.250)"),
+  Hjust = c(0.5, 0.0),
   Color = c("#D7191C", "#1A9641"),
   Panel = c("Panel B: Vanilla AI Regime (T_val = 5.0 min)", "Panel C: Compound AI Regime (T_val = 3.0 min)")
 )
@@ -130,7 +131,7 @@ util_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
   geom_tile(aes(fill = Sim_Util * 100)) +
   scale_fill_gradient2(
     low = "#2B83BA", mid = "#FFFFBF", high = "#D7191C",
-    midpoint = 85, name = "Peak Server\nBusy Rate (%)",
+    midpoint = 85, name = "Simulated Peak\nUtilization (%)",
     limits = c(0, 100), oob = scales::squish
   ) +
   # Solid line = rho_peak = 1.0 (Peak Queue Overload Frontier)
@@ -146,22 +147,22 @@ util_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
     color = "black", linewidth = 1.1, linetype = "dashed"
   ) +
   geom_point(data = points_util, aes(x = p_f * 100, y = T_rework), color = "black", fill = points_util$Color, shape = 21, size = 4.5, stroke = 1.3) +
-  geom_label(data = points_util, aes(x = p_f * 100, y = T_rework, label = Label), vjust = -0.4, hjust = 0.5, fontface = "bold", size = 2.9, fill = "white", alpha = 0.9) +
+  geom_label(data = points_util, aes(x = p_f * 100, y = T_rework + 4.5, label = Label, hjust = Hjust), vjust = 0, fontface = "bold", size = 2.8, fill = "white", alpha = 0.92) +
   facet_wrap(~Panel) +
   theme_minimal() +
   labs(
     title = "Peak Queue Overload & SLA-Risk Frontiers across Validation Regimes",
-    subtitle = "Solid contour: rho_peak = 1.0 (Overload Frontier); Dashed contour: rho_peak = 0.85 (Managerial SLA Guardrail)",
+    subtitle = "Fill: Simulated Peak Utilization (%); Solid contour: Analytical rho_peak = 1.0 (Overload); Dashed: Analytical rho_peak = 0.85 (Guardrail)",
     x = "AI Failure Rate (p_f, %)",
     y = "Human Rework Time (T_rework, Minutes)"
   ) +
   theme(
     plot.title = element_text(face = "bold", size = 11),
-    plot.subtitle = element_text(size = 9, color = "#404040"),
+    plot.subtitle = element_text(size = 8.8, color = "#404040"),
     strip.text = element_text(face = "bold", size = 10)
   )
 
-ggsave(paste0(output_dir, "sensitivity_utilization_heatmap.png"), plot = util_plot, width = 10, height = 5.5, dpi = 300)
+ggsave(paste0(output_dir, "sensitivity_utilization_heatmap.png"), plot = util_plot, width = 10.5, height = 5.5, dpi = 300)
 message("Saved 2-panel utilization heatmap.")
 
 # ------------------------------------------------------------------------------
@@ -172,6 +173,7 @@ points_rhbb <- data.frame(
   T_rework = c(45, 45),
   T_val = c(5.0, 3.0),
   Label = c("Scenario B Baseline\n(RHBB = +20.3%)", "Scenario C Baseline\n(RHBB = +84.0%)"),
+  Hjust = c(0.5, 0.0),
   Color = c("#F46D43", "#1A9641"),
   Panel = c("Panel B: Vanilla AI Regime (T_val = 5.0 min)", "Panel C: Compound AI Regime (T_val = 3.0 min)")
 )
@@ -180,7 +182,7 @@ rhbb_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
   geom_tile(aes(fill = RHBB)) +
   scale_fill_gradient2(
     low = "#D7191C", mid = "#FFFFBF", high = "#1A9641",
-    midpoint = 0, name = "RHBB (%)",
+    midpoint = 0, name = "Analytical\nRHBB (%)",
     limits = c(-50, 100), oob = scales::squish
   ) +
   geom_contour(
@@ -189,22 +191,22 @@ rhbb_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
     color = "black", linewidth = 1.2, linetype = "dashed"
   ) +
   geom_point(data = points_rhbb, aes(x = p_f * 100, y = T_rework), color = "black", fill = points_rhbb$Color, shape = 21, size = 4.5, stroke = 1.3) +
-  geom_label(data = points_rhbb, aes(x = p_f * 100, y = T_rework, label = Label), vjust = -0.4, hjust = 0.5, fontface = "bold", size = 2.9, fill = "white", alpha = 0.9) +
+  geom_label(data = points_rhbb, aes(x = p_f * 100, y = T_rework + 4.5, label = Label, hjust = Hjust), vjust = 0, fontface = "bold", size = 2.8, fill = "white", alpha = 0.92) +
   facet_wrap(~Panel) +
   theme_minimal() +
   labs(
-    title = "Annual Workload Reduction (RHBB %) across Validation Regimes",
+    title = "Annual Workload Reduction (Analytical RHBB %) across Validation Regimes",
     subtitle = "Dashed contour: RHBB = 0% (Workload Reduction Frontier); Points B & C mark baseline calibrations",
     x = "AI Failure Rate (p_f, %)",
     y = "Human Rework Time (T_rework, Minutes)"
   ) +
   theme(
     plot.title = element_text(face = "bold", size = 11),
-    plot.subtitle = element_text(size = 9, color = "#404040"),
+    plot.subtitle = element_text(size = 8.8, color = "#404040"),
     strip.text = element_text(face = "bold", size = 10)
   )
 
-ggsave(paste0(output_dir, "sensitivity_rhbb_heatmap.png"), plot = rhbb_plot, width = 10, height = 5.5, dpi = 300)
+ggsave(paste0(output_dir, "sensitivity_rhbb_heatmap.png"), plot = rhbb_plot, width = 10.5, height = 5.5, dpi = 300)
 message("Saved 2-panel RHBB heatmap.")
 
 # ------------------------------------------------------------------------------
