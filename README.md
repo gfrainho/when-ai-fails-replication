@@ -11,9 +11,9 @@
   - Multi-Class Extension & Selective Routing (Scenarios A, B0, B, D1, D2, D2-Ablation, C — **Table 7**, including mean `CT`, 95th percentile `p95,CT`, and SLA > 8h violation rates)
   - Automatically exports per-replication CSVs: `results_homogeneous_reps.csv` and `results_multiclass_reps.csv` (generated on run; not pre-committed except where noted).
 - `run_d2_triage_stress_test.py`: Executes the full **27-configuration factorial DES stress-test** (100 replications each) varying complex-task share (`w3 ∈ {15%, 20%, 25%}`), additive triage time (`T_triage ∈ {0.0, 0.5, 1.0} min`), and Tier-3 misrouting (`q3 ∈ {0%, 10%, 20%}`), exporting summary CIs (`results_d2_stress_test.csv`, archived in repository) and all 2,700 individual replications (`results_d2_stress_test_reps.csv`, generated on run).
-- `generate_frontiers_chart.py`: Generates **Figure 2** (`Sources/conceptual_frontiers.png`) showing the two-panel hyperbolic analytical frontiers and breakeven curves $N^*_{s:A}(p_f)$ (consistent with Table 4 variable costs: `R$ 0.150` for B, `R$ 0.225` for C). *(Figure 1 in the dissertation is the conceptual workflow trajectory diagram.)*
-- `generate_backlog_and_beta_check.py`: Generates **Figure 5** (`Sources/backlog_timeseries.png`, transient queue-length trajectories $L_q(t)$ across the 2,000-hour academic year) and executes the supplementary **Beta concentration robustness check** (`0.5x` and `0.25x` concentrations).
-- `simulation_model.R` & `run_sensitivity.R`: Alternative Discrete-Event Simulation (DES) implementation of the same conceptual design in R (`simmer` framework) and two-factor sensitivity sweep (`882` grid cells = `21 × 21 × 2`, `5` replications per cell over a `9,600`-min peak window), generating **Figures 3 and 4** (`Sources/sensitivity_utilization_heatmap.png` and `Sources/sensitivity_rhbb_heatmap.png`), `Sources/sensitivity_grid_results.csv`, and `Sources/queuing_validation_results.csv`.
+- `generate_frontiers_chart.py`: Generates **Figure 3** (`Sources/conceptual_frontiers.png`) showing the two-panel hyperbolic analytical frontiers and breakeven curves $N^*_{s:A}(p_f)$ (consistent with Table 4 variable costs: `R$ 0.150` for B, `R$ 0.225` for C). *(Figures 1 and 2 in the dissertation are the workflow trajectory diagram and experimental suite flowchart.)*
+- `generate_backlog_and_beta_check.py`: Generates **Figure 6** (`Sources/backlog_timeseries.png`, transient queue-length trajectories $L_q(t)$ across the 2,000-hour academic year) and executes the supplementary **Beta concentration robustness check** (`0.5x` and `0.25x` concentrations).
+- `simulation_model.R` & `run_sensitivity.R`: Alternative Discrete-Event Simulation (DES) implementation of the same conceptual design in R (`simmer` framework) and two-factor sensitivity sweep (`882` grid cells = `21 × 21 × 2`, `5` replications per cell over a `9,600`-min peak window), generating **Figures 4 and 5** (`Sources/sensitivity_utilization_heatmap.png` and `Sources/sensitivity_rhbb_heatmap.png`), `Sources/sensitivity_grid_results.csv`, and `Sources/queuing_validation_results.csv`.
 - `requirements.txt`: Exact tested Python package versions.
 
 ---
@@ -47,17 +47,17 @@ python run_d2_triage_stress_test.py
 ```
 - **PRNG & Seeds:** Uses `default_rng(42 + r)` for `r in 0..99`. `T_triage` is modeled as an additive human workload overhead bundled into the service encounter.
 
-### Regenerate Figure 2 (Analytical Frontiers):
+### Regenerate Figure 3 (Analytical Frontiers):
 ```bash
 python generate_frontiers_chart.py
 ```
 
-### Regenerate Figure 5 (Backlog Time Series) & Beta Concentration Check:
+### Regenerate Figure 6 (Backlog Time Series) & Beta Concentration Check:
 ```bash
 python generate_backlog_and_beta_check.py
 ```
 
-### Regenerate Figures 3 & 4 (Two-Panel Sensitivity Heatmaps):
+### Regenerate Figures 4 & 5 (Two-Panel Sensitivity Heatmaps):
 ```bash
 Rscript run_sensitivity.R
 ```
