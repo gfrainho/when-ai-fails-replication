@@ -95,7 +95,7 @@ for cfg in configs:
                label='Workload Frontier ($E[S] = T_{\\mathrm{manual}}$)')
     ax.text(pf_work_pct + 1.5, 5800, f'$p_f={pf_work_pct:.1f}\\%$', color='#a50f15', fontsize=8.5, fontweight='bold')
     ax.plot(p_pct, N_be, color='#02818a', linestyle=':', linewidth=2.4,
-            label='Capacity Breakeven $N^*(p_f)$ vs. Manual A ($\\theta=0.80$)')
+            label='Capacity Breakeven $N^*_{s:A}(p_f)$ vs. Manual A ($\\theta=0.80$)')
 
     # Plot baseline N=5,000 reference line and scenario marker
     ax.axhline(y=N_ref, color='gray', linestyle='--', linewidth=0.9, alpha=0.6)

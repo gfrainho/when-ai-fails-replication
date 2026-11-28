@@ -9,16 +9,17 @@
   - Homogeneous Baseline (Scenarios A, B, C — **Table 6**) & Stochastic Breakevens (`θ ∈ {1.0, 0.8, 0.7}`)
   - Full-Institute Scaling (`M = 5, N = 10,000`)
   - Multi-Class Extension & Selective Routing (Scenarios A, B0, B, D1, D2, D2-Ablation, C — **Table 7**, including mean `CT`, 95th percentile `p95,CT`, and SLA > 8h violation rates)
-  - Automatically exports per-replication CSVs: `results_homogeneous_reps.csv` and `results_multiclass_reps.csv`.
-- `run_d2_triage_stress_test.py`: Executes the full **27-configuration factorial DES stress-test** (100 replications each) varying complex-task share (`w3 ∈ {15%, 20%, 25%}`), additive triage time (`T_triage ∈ {0.0, 0.5, 1.0} min`), and Tier-3 misrouting (`q3 ∈ {0%, 10%, 20%}`), exporting summary CIs (`results_d2_stress_test.csv`) and all 2,700 individual replications (`results_d2_stress_test_reps.csv`).
-- `generate_frontiers_chart.py`: Generates **Figure 2** (`Sources/conceptual_frontiers.png`) showing the two-panel hyperbolic analytical frontiers and breakeven curves (consistent with Table 4 variable costs: `R$ 0.150` for B, `R$ 0.225` for C). *(Figure 1 in the dissertation is the conceptual workflow trajectory diagram.)*
-- `simulation_model.R` & `run_sensitivity.R`: Conceptual Discrete-Event Simulation (DES) implementation in R (`simmer` framework) and two-factor sensitivity sweep (`882` grid cells = `21 × 21 × 2`, `5` replications per cell over a `9,600`-min peak window), generating **Figures 3 and 4** (`Sources/sensitivity_utilization_heatmap.png` and `Sources/sensitivity_rhbb_heatmap.png`), `Sources/sensitivity_grid_results.csv`, and `Sources/queuing_validation_results.csv`.
+  - Automatically exports per-replication CSVs: `results_homogeneous_reps.csv` and `results_multiclass_reps.csv` (generated on run; not pre-committed except where noted).
+- `run_d2_triage_stress_test.py`: Executes the full **27-configuration factorial DES stress-test** (100 replications each) varying complex-task share (`w3 ∈ {15%, 20%, 25%}`), additive triage time (`T_triage ∈ {0.0, 0.5, 1.0} min`), and Tier-3 misrouting (`q3 ∈ {0%, 10%, 20%}`), exporting summary CIs (`results_d2_stress_test.csv`, archived in repository) and all 2,700 individual replications (`results_d2_stress_test_reps.csv`, generated on run).
+- `generate_frontiers_chart.py`: Generates **Figure 2** (`Sources/conceptual_frontiers.png`) showing the two-panel hyperbolic analytical frontiers and breakeven curves $N^*_{s:A}(p_f)$ (consistent with Table 4 variable costs: `R$ 0.150` for B, `R$ 0.225` for C). *(Figure 1 in the dissertation is the conceptual workflow trajectory diagram.)*
+- `generate_backlog_and_beta_check.py`: Generates **Figure 5** (`Sources/backlog_timeseries.png`, transient queue-length trajectories $L_q(t)$ across the 2,000-hour academic year) and executes the supplementary **Beta concentration robustness check** (`0.5x` and `0.25x` concentrations).
+- `simulation_model.R` & `run_sensitivity.R`: Alternative Discrete-Event Simulation (DES) implementation of the same conceptual design in R (`simmer` framework) and two-factor sensitivity sweep (`882` grid cells = `21 × 21 × 2`, `5` replications per cell over a `9,600`-min peak window), generating **Figures 3 and 4** (`Sources/sensitivity_utilization_heatmap.png` and `Sources/sensitivity_rhbb_heatmap.png`), `Sources/sensitivity_grid_results.csv`, and `Sources/queuing_validation_results.csv`.
 - `requirements.txt`: Exact tested Python package versions.
 
 ---
 
 ## 2. Verified Environment & Dependencies
-Tested on **Python 3.14.0** (Windows 11) with:
+Tested on **Python 3.14.0** (Windows 11) and reproduced on **Python 3.12.14** with:
 - `numpy==2.3.4`
 - `scipy==1.16.3`
 - `matplotlib==3.10.7`
@@ -50,7 +51,11 @@ python run_d2_triage_stress_test.py
 ```bash
 python generate_frontiers_chart.py
 ```
-*(Automatically creates `Sources/` if absent.)*
+
+### Regenerate Figure 5 (Backlog Time Series) & Beta Concentration Check:
+```bash
+python generate_backlog_and_beta_check.py
+```
 
 ### Regenerate Figures 3 & 4 (Two-Panel Sensitivity Heatmaps):
 ```bash
