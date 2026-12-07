@@ -98,6 +98,11 @@ run_point <- function(p_f, T_rework, T_val, staff_m = STAFF_COUNT, arr_interval 
   return(mean(utilizations))
 }
 
+panel_levels <- c(
+  'bold("Panel B: Vanilla AI Regime (" * italic(T)[val] * " = 5.0 min)")',
+  'bold("Panel C: Compound AI Regime (" * italic(T)[val] * " = 3.0 min)")'
+)
+
 message("Running 2-panel parameter sweep (T_val = 5.0 min and T_val = 3.0 min)...")
 grid_results <- grid %>%
   rowwise() %>%
@@ -106,8 +111,10 @@ grid_results <- grid %>%
     E_S = T_val + p_f * T_rework,
     Theory_Rho = (E_S / 60.0) * 6.25 / STAFF_COUNT,
     RHBB = (1.0 - (5000.0 * E_S / 60.0) / 2500.0) * 100.0,
-    Panel = ifelse(T_val == 5.0, "Panel B: Vanilla AI Regime (T_val = 5.0 min)",
-                                 "Panel C: Compound AI Regime (T_val = 3.0 min)")
+    Panel = factor(
+      ifelse(T_val == 5.0, panel_levels[1], panel_levels[2]),
+      levels = panel_levels
+    )
   )
 
 output_dir <- "Sources/"
@@ -121,10 +128,13 @@ points_util <- data.frame(
   p_f = c(0.42, 0.04),
   T_rework = c(45, 45),
   T_val = c(5.0, 3.0),
-  Label = c("Scenario B Baseline\n(T_val=5m, p_f=42%, rho=1.245)", "Scenario C Baseline\n(T_val=3m, p_f=4%, rho=0.250)"),
+  Label = c(
+    'atop(bold("Scenario B Baseline"), bold("(" * italic(T)[val] * "=5m, " * italic(p)[f] * "=42%, " * rho * "=1.245)"))',
+    'atop(bold("Scenario C Baseline"), bold("(" * italic(T)[val] * "=3m, " * italic(p)[f] * "=4%, " * rho * "=0.250)"))'
+  ),
   Hjust = c(0.5, 0.0),
   Color = c("#D7191C", "#1A9641"),
-  Panel = c("Panel B: Vanilla AI Regime (T_val = 5.0 min)", "Panel C: Compound AI Regime (T_val = 3.0 min)")
+  Panel = factor(panel_levels, levels = panel_levels)
 )
 
 util_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
@@ -147,14 +157,14 @@ util_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
     color = "black", linewidth = 1.1, linetype = "dashed"
   ) +
   geom_point(data = points_util, aes(x = p_f * 100, y = T_rework), color = "black", fill = points_util$Color, shape = 21, size = 4.5, stroke = 1.3) +
-  geom_label(data = points_util, aes(x = p_f * 100, y = T_rework + 4.5, label = Label, hjust = Hjust), vjust = 0, fontface = "bold", size = 2.8, fill = "white", alpha = 0.92) +
-  facet_wrap(~Panel) +
+  geom_label(data = points_util, aes(x = p_f * 100, y = T_rework + 4.5, label = Label, hjust = Hjust), vjust = 0, size = 2.8, fill = "white", alpha = 0.92, parse = TRUE) +
+  facet_wrap(~Panel, labeller = label_parsed) +
   theme_minimal() +
   labs(
     title = "Peak Queue Overload & SLA-Risk Frontiers across Validation Regimes",
-    subtitle = "Fill: Simulated Peak Utilization (%); Solid contour: Analytical rho_peak = 1.0 (Overload); Dashed: Analytical rho_peak = 0.85 (Guardrail)",
-    x = "AI Failure Rate (p_f, %)",
-    y = "Human Rework Time (T_rework, Minutes)"
+    subtitle = expression("Fill: Simulated Peak Utilization (%); Solid contour: Analytical " * rho[peak] * " = 1.0 (Overload); Dashed: Analytical " * rho[peak] * " = 0.85 (Guardrail)"),
+    x = expression("AI Failure Rate (" * italic(p)[f] * ", %)"),
+    y = expression("Human Rework Time (" * italic(T)[rework] * ", Minutes)")
   ) +
   theme(
     plot.title = element_text(face = "bold", size = 11),
@@ -162,7 +172,7 @@ util_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
     strip.text = element_text(face = "bold", size = 10)
   )
 
-ggsave(paste0(output_dir, "sensitivity_utilization_heatmap.png"), plot = util_plot, width = 10.5, height = 5.5, dpi = 300)
+ggsave(paste0(output_dir, "sensitivity_utilization_heatmap.png"), plot = util_plot, width = 10.5, height = 5.5, dpi = 300, bg = "white")
 message("Saved 2-panel utilization heatmap.")
 
 # ------------------------------------------------------------------------------
@@ -175,7 +185,7 @@ points_rhbb <- data.frame(
   Label = c("Scenario B Baseline\n(RHBB = +20.3%)", "Scenario C Baseline\n(RHBB = +84.0%)"),
   Hjust = c(0.5, 0.0),
   Color = c("#F46D43", "#1A9641"),
-  Panel = c("Panel B: Vanilla AI Regime (T_val = 5.0 min)", "Panel C: Compound AI Regime (T_val = 3.0 min)")
+  Panel = factor(panel_levels, levels = panel_levels)
 )
 
 rhbb_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
@@ -185,7 +195,7 @@ rhbb_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
     midpoint = 0, name = "Analytical\nRHBB (%)",
     limits = c(-50, 100),
     breaks = c(-50, 0, 50, 100),
-    labels = c("<= -50", "0", "50", "100"),
+    labels = c("\u2264 \u221250", "0", "50", "100"),
     oob = scales::squish
   ) +
   geom_contour(
@@ -195,13 +205,13 @@ rhbb_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
   ) +
   geom_point(data = points_rhbb, aes(x = p_f * 100, y = T_rework), color = "black", fill = points_rhbb$Color, shape = 21, size = 4.5, stroke = 1.3) +
   geom_label(data = points_rhbb, aes(x = p_f * 100, y = T_rework + 4.5, label = Label, hjust = Hjust), vjust = 0, fontface = "bold", size = 2.8, fill = "white", alpha = 0.92) +
-  facet_wrap(~Panel) +
+  facet_wrap(~Panel, labeller = label_parsed) +
   theme_minimal() +
   labs(
     title = "Annual Workload Reduction (Analytical RHBB %) across Validation Regimes",
-    subtitle = "Dashed contour: RHBB = 0%; color scale squished below -50% (grid minima: -156.7% in Panel B, -150.0% in Panel C)",
-    x = "AI Failure Rate (p_f, %)",
-    y = "Human Rework Time (T_rework, Minutes)"
+    subtitle = "Dashed contour: RHBB = 0%; color scale squished below \u221250% (grid minima: \u2212156.7% in Panel B, \u2212150.0% in Panel C)",
+    x = expression("AI Failure Rate (" * italic(p)[f] * ", %)"),
+    y = expression("Human Rework Time (" * italic(T)[rework] * ", Minutes)")
   ) +
   theme(
     plot.title = element_text(face = "bold", size = 11),
@@ -209,7 +219,7 @@ rhbb_plot <- ggplot(grid_results, aes(x = p_f * 100, y = T_rework)) +
     strip.text = element_text(face = "bold", size = 10)
   )
 
-ggsave(paste0(output_dir, "sensitivity_rhbb_heatmap.png"), plot = rhbb_plot, width = 10.5, height = 5.5, dpi = 300)
+ggsave(paste0(output_dir, "sensitivity_rhbb_heatmap.png"), plot = rhbb_plot, width = 10.5, height = 5.5, dpi = 300, bg = "white")
 message("Saved 2-panel RHBB heatmap.")
 
 # ------------------------------------------------------------------------------
